@@ -1,6 +1,22 @@
-import "@/styles/globals.css";
-import type { AppProps } from "next/app";
+import { SessionProvider } from "next-auth/react";
 
-export default function App({ Component, pageProps }: AppProps) {
-  return <Component {...pageProps} />;
+import Layout from "@/components/layout/layout";
+import "@/styles/globals.css";
+
+function MyApp({
+  Component,
+  pageProps,
+}: {
+  Component: React.ComponentType<any>;
+  pageProps: { session: any; [key: string]: any };
+}) {
+  return (
+    <SessionProvider session={pageProps.session}>
+      <Layout>
+        <Component {...pageProps} />
+      </Layout>
+    </SessionProvider>
+  );
 }
+
+export default MyApp;
