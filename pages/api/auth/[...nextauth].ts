@@ -1,13 +1,47 @@
+import { verifyPassword } from "@/lib/auth";
+import connectToDatabase from "@/lib/db";
 import NextAuth from "next-auth";
-import GithubProvider from "next-auth/providers/github";
+import CredentialsProvider from "next-auth/providers/credentials";
+
 export const authOptions = {
-  // Configure one or more authentication providers
+  sessions: {
+    strategy: "jwt",
+    maxAge: 60,
+    updateAge: 0,
+  },
+
   providers: [
-    GithubProvider({
-      clientId: process.env.GITHUB_ID ?? "",
-      clientSecret: process.env.GITHUB_SECRET ?? "",
+    CredentialsProvider({
+      credentials: {},
+      async authorize(credentials: Record<string, string> | undefined, req) {
+        const client = await connectToDatabase();
+        const db = client.db();
+
+        const user = await db
+          .collection("nextJSUsers")
+          .findOne({ email: credentials?.email });
+
+        if (!user) {
+          client.close();
+          throw new Error("No user found!");
+        }
+
+        const isValid = await verifyPassword(
+          credentials?.password ?? "",
+          user.password,
+        );
+        if (!isValid) {
+          client.close();
+          throw new Error("Could not log you in!");
+        }
+
+        client.close();
+        return {
+          id: user._id.toString(),
+          email: user.email,
+        };
+      },
     }),
-    // ...add more providers here
   ],
 };
 export default NextAuth(authOptions);

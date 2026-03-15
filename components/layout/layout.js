@@ -1,14 +1,19 @@
-import { Fragment } from 'react';
+import React, { Fragment, useState } from "react";
 
-import MainNavigation from './main-navigation';
+import MainNavigation from "./main-navigation";
 
-function Layout(props) {
+export default function Layout({ children }) {
+  const [isLogin, setIsLogin] = useState(true);
+
+  const childrenWithProps = React.cloneElement(children, {
+    isLogin: isLogin,
+    setIsLogin: setIsLogin,
+  });
+
   return (
     <Fragment>
       <MainNavigation />
-      <main>{props.children}</main>
+      <main>{childrenWithProps}</main>
     </Fragment>
   );
 }
-
-export default Layout;
