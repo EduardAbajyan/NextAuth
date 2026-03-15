@@ -1,13 +1,13 @@
 import { verifyPassword } from "@/lib/auth";
 import connectToDatabase from "@/lib/db";
-import NextAuth from "next-auth";
+import NextAuth, { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 
-export const authOptions = {
-  sessions: {
+export const authOptions: NextAuthOptions = {
+  secret: process.env.NEXTAUTH_SECRET,
+  session: {
     strategy: "jwt",
-    maxAge: 60,
-    updateAge: 0,
+    maxAge: 30 * 24 * 60 * 60, // 30 days
   },
 
   providers: [
